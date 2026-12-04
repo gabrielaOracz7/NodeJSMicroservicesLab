@@ -6,7 +6,11 @@ const app = express();
 app.use(express.json());
 
 const jwt = require("jsonwebtoken");
+
 require("dotenv").config();
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is not defined in .env");
+}
 
 const PORT = 3001;
 
@@ -94,8 +98,8 @@ app.post("/api/books", authenticateToken, async (req, res) => {
     }
 
     const book = await Book.create({
-      title,
-      author,
+      title: title.trim(),
+      author: author.trim(),
       year,
     });
     res.status(201).json({ id: book.id });
@@ -132,10 +136,10 @@ app.delete("/api/books/:bookId", authenticateToken, async (req, res) => {
 sequelize
   .sync()
   .then(() => {
-    console.log("Database connected!");
+    console.log("Database connected");
 
     app.listen(PORT, () => {
-      console.log(`Books service running on port ${PORT}`);
+      console.log(`Books service running at http://localhost:${PORT}`);
     });
   })
   .catch((error) => {

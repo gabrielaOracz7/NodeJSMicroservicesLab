@@ -4,6 +4,9 @@ const Order = require("./models/Order");
 const jwt = require("jsonwebtoken");
 
 require("dotenv").config();
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is not defined in .env");
+}
 
 const app = express();
 app.use(express.json());
@@ -243,7 +246,7 @@ sequelize
     console.log("Database connected!");
 
     app.listen(PORT, () => {
-      console.log(`Orders service running on port ${PORT}`);
+      console.log(`Orders service running at http://localhost:${PORT}`);
     });
   })
   .catch((error) => {

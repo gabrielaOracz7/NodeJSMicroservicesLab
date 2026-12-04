@@ -5,6 +5,9 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 require("dotenv").config();
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is not defined in .env");
+}
 
 const app = express();
 app.use(express.json());
@@ -118,10 +121,10 @@ app.post("/api/login", async (req, res) => {
 sequelize
   .sync()
   .then(() => {
-    console.log("Database connected!");
+    console.log("Database connected");
 
     app.listen(PORT, () => {
-      console.log(`Users service running on port ${PORT}`);
+      console.log(`Users service running at http://localhost:${PORT}`);
     });
   })
   .catch((error) => {
