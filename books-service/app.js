@@ -5,7 +5,34 @@ const Book = require("./models/Book");
 const app = express();
 app.use(express.json());
 
+const jwt = require("jsonwebtoken");
+require("dotenv").config();
+
 const PORT = 3001;
+
+function authenticateToken(req, res, next) {
+  const authHeader = req.headers["authorization"];
+
+  const token = authHeader && authHeader.split(" ")[1];
+
+  if (!token) {
+    return res.status(401).json({
+      error: "Access denied. Token required.",
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = decoded;
+
+    next();
+  } catch (error) {
+    return res.status(403).json({
+      error: "Invalid or expired token",
+    });
+  }
+}
 
 app.get("/api/books", async (req, res) => {
   try {
@@ -34,7 +61,7 @@ app.get("/api/books/:bookId", async (req, res) => {
   }
 });
 
-app.post("/api/books", async (req, res) => {
+app.post("/api/books", authenticateToken, async (req, res) => {
   try {
     const { title, author, year } = req.body;
 
@@ -79,7 +106,7 @@ app.post("/api/books", async (req, res) => {
   }
 });
 
-app.delete("/api/books/:bookId", async (req, res) => {
+app.delete("/api/books/:bookId", authenticateToken, async (req, res) => {
   try {
     const deleted = await Book.destroy({
       where: {
