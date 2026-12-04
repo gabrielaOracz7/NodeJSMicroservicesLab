@@ -168,6 +168,19 @@ app.patch("/api/orders/:orderId", authenticateToken, async (req, res) => {
       });
     }
 
+    const order = await Order.findOne({
+      where: {
+        id: orderId,
+        userId: req.user.id,
+      },
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        error: "Order not found",
+      });
+    }
+
     // walidacja bookId
     if (bookId !== undefined) {
       if (!Number.isInteger(bookId) || bookId <= 0) {
@@ -200,19 +213,6 @@ app.patch("/api/orders/:orderId", authenticateToken, async (req, res) => {
           error: "Invalid quantity",
         });
       }
-    }
-
-    const order = await Order.findOne({
-      where: {
-        id: orderId,
-        userId: req.user.id,
-      },
-    });
-
-    if (!order) {
-      return res.status(404).json({
-        error: "Order not found",
-      });
     }
 
     if (bookId !== undefined) {
