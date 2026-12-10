@@ -84,10 +84,15 @@ app.post("/api/orders", authenticateToken, async (req, res) => {
     }
 
     // czy ksiazka istnieje w books service
-    const bookResponse = await fetch(
-      `http://localhost:3001/api/books/${bookId}`,
-    );
+    let bookResponse;
 
+    try {
+      bookResponse = await fetch(`http://localhost:3001/api/books/${bookId}`);
+    } catch (error) {
+      return res.status(503).json({
+        error: "Books service unavailable",
+      });
+    }
     if (bookResponse.status === 404) {
       return res.status(404).json({
         error: "Book not found",
@@ -189,9 +194,15 @@ app.patch("/api/orders/:orderId", authenticateToken, async (req, res) => {
         });
       }
 
-      const bookResponse = await fetch(
-        `http://localhost:3001/api/books/${bookId}`,
-      );
+      let bookResponse;
+
+      try {
+        bookResponse = await fetch(`http://localhost:3001/api/books/${bookId}`);
+      } catch (error) {
+        return res.status(503).json({
+          error: "Books service unavailable",
+        });
+      }
 
       if (bookResponse.status === 404) {
         return res.status(404).json({
