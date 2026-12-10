@@ -75,7 +75,8 @@ app.post("/api/books", authenticateToken, async (req, res) => {
       !title.trim() ||
       typeof author !== "string" ||
       !author.trim() ||
-      !Number.isInteger(year)
+      !Number.isInteger(year) ||
+      year <= 0
     ) {
       return res.status(400).json({
         error: "Invalid book data",
